@@ -75,6 +75,12 @@ body {
                     <i class="bi bi-people me-2"></i>Data Klinik
                 </a>
             </li>
+            <li class="nav-item mt-3 mb-1 px-2 text-uppercase small text-white-50 fw-semibold">Transaksi</li>
+            <li class="nav-item">
+                <a href="transaksi.php" class="nav-link <?= $page == 'transaksi.php' ? 'active' : '' ?>">
+                    <i class="bi bi-people me-2"></i>Data Transaksi
+                </a>
+            </li>
         </ul>
         <!-- Info User & Logout di bagian bawah Sidebar -->
         <div class="pt-3 mt-3 border-top border-white border-opacity-25">

@@ -89,9 +89,12 @@ require 'header.php';
                         value="<?= htmlspecialchars($editData['nama_obat'] ?? '') ?>">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Harga (Rp)</label>
-                    <input type="number" name="harga" class="form-control" min="0" step="1" required
-                        value="<?= htmlspecialchars($editData['harga'] ?? '') ?>">
+                    <label class="form-label" for="harga">Harga</label>
+                    <div class="input-group">
+                        <span class="input-group-text">Rp</span>
+                        <input type="text" name="harga" id="harga" class="form-control" inputmode="numeric" required
+                            value="<?= htmlspecialchars(isset($editData['harga']) ? number_format((int)$editData['harga'], 0, ',', '.') : '') ?>">
+                    </div>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Stok</label>
@@ -158,4 +161,21 @@ require 'header.php';
         </table>
     </div>
 </div>
+<script>
+const hargaInput = document.getElementById('harga');
+hargaInput.addEventListener('input', function () {
+    const digitsBeforeCaret = this.value.slice(0, this.selectionStart).replace(/\D/g, '').length;
+    const digits = this.value.replace(/\D/g, '');
+    const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    this.value = formatted;
+
+    let caretPosition = 0;
+    let digitsAtCaret = 0;
+    while (caretPosition < formatted.length && digitsAtCaret < digitsBeforeCaret) {
+        if (/\d/.test(formatted[caretPosition])) digitsAtCaret++;
+        caretPosition++;
+    }
+    this.setSelectionRange(caretPosition, caretPosition);
+});
+</script>
 <?php require 'footer.php'; ?>

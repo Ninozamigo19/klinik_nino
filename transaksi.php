@@ -75,7 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pasienList = $conn->query("SELECT * FROM pasien ORDER BY nama_pasien ASC");
+$pasienResult = $conn->query("SELECT * FROM pasien ORDER BY nama_pasien ASC");
+$pasienList = $pasienResult->fetch_all(MYSQLI_ASSOC);
 $dokterList = $conn->query("SELECT * FROM dokter ORDER BY nama_dokter ASC");
 $obatResult = $conn->query("SELECT * FROM obat WHERE stok > 0 ORDER BY nama_obat ASC");
 $obatArray = $obatResult->fetch_all(MYSQLI_ASSOC);
@@ -97,15 +98,16 @@ require 'header.php';
                         <input type="text" name="no_kwitansi" id="inputNoKwitansi" class="form-control bg-light fw-bold" value="<?= htmlspecialchars($nextNo) ?>" readonly>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Pilih Pasien</label>
-                        <select name="no_pasien" class="form-select" required>
-                            <option value="">-- Pilih Pasien --</option>
-                            <?php while ($p = $pasienList->fetch_assoc()): ?>
-                                <option value="<?= $p['no_pasien'] ?>">
-                                    <?= htmlspecialchars($p['no_pasien'] . ' - ' . $p['nama_pasien'] . ' (' . $p['alamat'] . ')') ?>
-                                </option>
-                            <?php endwhile; ?>
-                        </select>
+                        <label class="form-label" for="inputPasien">Pasien</label>
+                        <input type="text" id="inputPasien" class="form-control" list="daftarPasien"
+                            placeholder="Ketik nama atau nomor pasien..." autocomplete="off" required>
+                        <input type="hidden" name="no_pasien" id="inputNoPasien">
+                        <datalist id="daftarPasien">
+                            <?php foreach ($pasienList as $p): ?>
+                                <option value="<?= htmlspecialchars($p['no_pasien'] . ' - ' . $p['nama_pasien'] . ' (' . $p['alamat'] . ')') ?>"
+                                    data-no-pasien="<?= htmlspecialchars($p['no_pasien']) ?>">
+                            <?php endforeach; ?>
+                        </datalist>
                     </div>
                 </div>
                 <div class="col-md-6">
@@ -172,6 +174,18 @@ require 'header.php';
 
 <script>
 const daftarObat = <?= json_encode($obatArray) ?>;
+
+const inputPasien = document.getElementById('inputPasien');
+const inputNoPasien = document.getElementById('inputNoPasien');
+const opsiPasien = Array.from(document.querySelectorAll('#daftarPasien option'));
+
+function sinkronkanPasien() {
+    const pasienTerpilih = opsiPasien.find(opsi => opsi.value === inputPasien.value);
+    inputNoPasien.value = pasienTerpilih ? pasienTerpilih.dataset.noPasien : '';
+    inputPasien.setCustomValidity(inputPasien.value && !pasienTerpilih ? 'Pilih pasien dari daftar saran.' : '');
+}
+
+inputPasien.addEventListener('input', sinkronkanPasien);
 
 function formatRp(angka) {
     return 'Rp. ' + parseInt(angka || 0).toLocaleString('id-ID');
